@@ -1,0 +1,20 @@
+[
+  {
+    "id": "Fire Red",
+    "title": "Pokemon Fire Red",
+    "file": "games/1695 - Pokemon Fire Red (U)(Independent).gba",
+    "cover": "covers/pokemon-firered-version_cover.jpg",
+    "description": "Pokémon FireRed Version is a 2004 remake of the 1996 role-playing video game Pokémon Red. Developed by Game Freak and published by The Pokémon Company and Nintendo for the Game Boy Advance.",
+    "genre": "Adventure",
+    "year": 2004
+  },
+  {
+    "id": "Emerald",
+    "title": "Pokemon Emerald",
+    "file": "games/1986 - Pokemon Emerald (U)(TrashMan).gba",
+    "cover": "covers/pokemon-emerald-version_cover.jpg",
+    "description": "Pokémon Emerald Version is a 2004 role-playing video game developed by Game Freak, published by The Pokémon Company and Nintendo for the Game Boy Advance.",
+    "genre": "Adventure",
+    "year": 2004
+  }
+]

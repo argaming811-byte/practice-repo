@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AetherLevel: Antigravity Progress Tracker</title>
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Space Background Stars Layer -->
+  <div class="stars-bg"></div>
+  <div class="nebula-bg"></div>  <!-- ================= Onboarding View Screens ================= -->
+
+  <!-- Screen 1: Loading / Awakening Screen -->
+  <div id="loading-screen" class="view-screen active">
+    <div class="system-gate-logo">
+      <i class="fa-solid fa-compass-drafting pulse-icon logo-glow"></i>
+      <h1>AETHER_LEVEL</h1>
+      <p class="subtitle">[ ACCESSING SYSTEM REPOSITORY... ]</p>
+    </div>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="onboarding-progress-bar"></div>
+    </div>
+    <div class="loading-status" id="loading-status-text">INITIALIZING QUANTUM COMPILER...</div>
+  </div>
+
+  <!-- Screen 2: System Introduction (Lore & Rules Onboarding) -->
+  <div id="intro-screen" class="view-screen">
+    <div class="intro-box hud-card">
+      <div class="intro-header">
+        <i class="fa-solid fa-satellite-dish text-cyan header-logo"></i>
+        <h2>SYSTEM_INTRODUCTION</h2>
+        <span class="system-ver">SYS_VER 1.0.4</span>
+      </div>
+      
+      <div class="intro-scroll-body">
+        <p class="highlight-text">Welcome, Pioneer. The System has selected you for orbital progression tuning. In this zero-gravity environment, traditional limits do not apply.</p>
+        
+        <div class="info-section">
+          <h3><i class="fa-solid fa-cubes-stacked text-purple"></i> The Objective</h3>
+          <p>AetherLevel gamifies your real-world progress across GYM goals, academic studies, and new skills. Complete custom generated learning paths, increase your <strong>Skill Power</strong>, and ascend the cosmic ranks.</p>
+        </div>
+
+        <div class="info-section alert-border">
+          <h3><i class="fa-solid fa-triangle-exclamation text-pink"></i> CRITICAL: Life Support Protocol</h3>
+          <p>Health is the absolute foundation of orbital alignment. Daily health tasks (Sleep, Stretching, Hydration) are <strong>mandatory</strong>. Failing to check these off daily drains your HP and blocks leveling progression.</p>
+        </div>
+
+        <div class="info-section">
+          <h3><i class="fa-solid fa-award text-yellow"></i> Progression Rewards</h3>
+          <p>Achieve milestones, run focus timers, and unlock passive skills (e.g. <strong>Deep Focus</strong>) to boost your XP multiplier. Keep your streak aligned to maintain orbital speed!</p>
+        </div>
+      </div>
+      
+      <div class="intro-footer">
+        <button class="btn-primary" onclick="app.transitionIntroToSelection()">
+          AWAKEN PROFILE <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Awakening Skill Selector Page -->
+  <div id="skill-select-screen" class="view-screen">
+    <div class="selector-box hud-card">
+      <div class="selector-header">
+        <h2>SELECT_YOUR_AWAKENED_CLASS</h2>
+        <p>Choose an initial concentration. The System will construct your initial learning orbits.</p>
+      </div>
+
+      <div class="class-cards-grid">
+        <!-- Class 1 -->
+        <div class="class-card active" id="class-academic" onclick="app.selectStarterClass('academic')">
+          <div class="class-icon-wrapper text-cyan">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+          <span class="class-title">Shadow Monarch</span>
+          <span class="class-focus">Academic / Technical</span>
+          <p class="class-desc">Prioritizes cognitive control and code mastery. Builds high Skill Power (SP).</p>
+        </div>
+
+        <!-- Class 2 -->
+        <div class="class-card" id="class-gym" onclick="app.selectStarterClass('gym')">
+          <div class="class-icon-wrapper text-pink">
+            <i class="fa-solid fa-hand-fist"></i>
+          </div>
+          <span class="class-title">Beast Monarch</span>
+          <span class="class-focus">GYM / Fitness</span>
+          <p class="class-desc">Prioritizes heavy physical loads and biological recovery. Builds high Max HP.</p>
+        </div>
+
+        <!-- Class 3 -->
+        <div class="class-card" id="class-skills" onclick="app.selectStarterClass('skills')">
+          <div class="class-icon-wrapper text-yellow">
+            <i class="fa-solid fa-lightbulb"></i>
+          </div>
+          <span class="class-title">Rune Specialist</span>
+          <span class="class-focus">Creative / Practical</span>
+          <p class="class-desc">Prioritizes design, execution speed, and practical application. Builds high Power (PWR).</p>
+        </div>
+      </div>
+
+      <div class="selection-customization">
+        <div class="input-group">
+          <label for="starter-prefs">Fine-tune your initial learning pathway (Optional)</label>
+          <textarea id="starter-prefs" placeholder="e.g. Focus on interactive tutorials, I have 1 hour a day, prefer video learning..."></textarea>
+        </div>
+      </div>
+
+      <div class="selector-footer">
+        <button class="btn-primary" onclick="app.completeAwakeningOnboarding()">
+          INITIALIZE COCKPIT HUD <i class="fa-solid fa-satellite-dish"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main System HUD (hidden during onboarding, made active after) -->
+  <div id="system-hud" class="hud-container" style="display:none;">
+    
+    <!-- Top HUD: Navigation, Level Info, and System Status -->
+    <header class="top-hud">
+      <div class="system-brand">
+        <i class="fa-solid fa-satellite-dish pulse-icon"></i>
+        <span>AETHER_SYSTEM v1.0</span>
+      </div>
+      
+      <!-- Core XP Progression Bar -->
+      <div class="xp-progression-bar">
+        <div class="level-badge" id="level-display">LV. 1</div>
+        <div class="xp-track-container">
+          <div class="xp-fill" id="xp-fill-bar" style="width: 0%"></div>
+          <span class="xp-numeric" id="xp-text-display">0 / 100 XP</span>
+        </div>
+      </div>
+
+      <!-- Quick Stats / Status Indicators -->
+      <div class="quick-status">
+        <div class="status-indicator" id="life-support-status" title="Life Support Integrity">
+          <i class="fa-solid fa-heart-pulse"></i>
+          <span id="hp-percentage">100% HP</span>
+        </div>
+        <div class="status-indicator" id="streak-indicator" title="Daily Streak Alignment">
+          <i class="fa-solid fa-fire"></i>
+          <span id="streak-display">0 Days</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- App Content Wrapper -->
+    <div class="main-layout">
+      
+      <!-- Left Sidebar: Character Status & Skills -->
+      <aside class="sidebar-panel left-panel">
+        <div class="hud-card character-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-id-card"></i> STATUS_WINDOW</h3>
+            <span class="job-title" id="job-title-display">NOVICE PIONEER</span>
+          </div>
+          
+          <!-- Character Attributes List -->
+          <div class="attributes-grid">
+            <div class="attribute-row" data-attr="sp">
+              <span class="attr-label"><i class="fa-solid fa-brain text-cyan"></i> Skill Power</span>
+              <div class="attr-val-container">
+                <span class="attr-val" id="sp-val">0</span>
+                <span class="attr-bonus" id="sp-bonus-text"></span>
+              </div>
+            </div>
+            <div class="attribute-row" data-attr="hp">
+              <span class="attr-label"><i class="fa-solid fa-heart text-pink"></i> Max HP</span>
+              <div class="attr-val-container">
+                <span class="attr-val" id="hp-val">100</span>
+              </div>
+            </div>
+            <div class="attribute-row" data-attr="pwr">
+              <span class="attr-label"><i class="fa-solid fa-bolt text-yellow"></i> Power</span>
+              <div class="attr-val-container">
+                <span class="attr-val" id="pwr-val">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-card skill-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-wand-magic-sparkles"></i> ACTIVE_SKILLS</h3>
+          </div>
+          <div class="skills-list" id="skills-inventory-list">
+            <!-- Dynamically populated skills -->
+            <div class="empty-state">No passive skills unlocked. Reach Level 5 to awaken.</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Panel: Daily Tasks & Goals Dashboard -->
+      <main class="center-content">
+        <!-- Compulsory Health Quests (Life Support) -->
+        <section class="hud-card life-support-panel">
+          <div class="card-header highlight-header">
+            <h3><i class="fa-solid fa-shield-heart"></i> DAILY COMPULSORY: LIFE SUPPORT</h3>
+            <span class="threat-badge" id="threat-badge-display">STABLE</span>
+          </div>
+          <p class="section-desc">Compulsory health tasks required to prevent orbital gravity drift and HP decay.</p>
+          
+          <div class="compulsory-tasks-container">
+            <!-- Sleep Task -->
+            <div class="compulsory-task-item" id="task-sleep">
+              <div class="task-checkbox-wrapper">
+                <button class="check-btn" onclick="app.toggleCompulsory('sleep')">
+                  <i class="fa-solid fa-check"></i>
+                </button>
+                <div class="task-info">
+                  <span class="task-title">Orbital Rest (7-8 Hours Sleep)</span>
+                  <span class="task-reward">+15 Max HP | Restores HP</span>
+                </div>
+              </div>
+              <span class="task-status-lbl" id="sleep-status-lbl">PENDING</span>
+            </div>
+
+            <!-- Hydration Task -->
+            <div class="compulsory-task-item" id="task-hydration">
+              <div class="task-checkbox-wrapper">
+                <button class="check-btn" onclick="app.toggleCompulsory('hydration')">
+                  <i class="fa-solid fa-check"></i>
+                </button>
+                <div class="task-info">
+                  <span class="task-title">System Hydration (2.5L Water)</span>
+                  <span class="task-reward">+10 Max HP</span>
+                </div>
+              </div>
+              <span class="task-status-lbl" id="hydration-status-lbl">PENDING</span>
+            </div>
+
+            <!-- Light Exercise Task -->
+            <div class="compulsory-task-item" id="task-exercise">
+              <div class="task-checkbox-wrapper">
+                <button class="check-btn" onclick="app.toggleCompulsory('exercise')">
+                  <i class="fa-solid fa-check"></i>
+                </button>
+                <div class="task-info">
+                  <span class="task-title">Microgravity Mobilization (15m Stretch/Light Exercise)</span>
+                  <span class="task-reward">+10 Power (PWR) | +15 Max HP</span>
+                </div>
+              </div>
+              <span class="task-status-lbl" id="exercise-status-lbl">PENDING</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Active Custom Goals -->
+        <section class="hud-card goals-panel">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-crosshairs"></i> ACTIVE_GOALS</h3>
+            <button class="action-btn-sm" onclick="app.openNewGoalModal()">
+              <i class="fa-solid fa-plus"></i> NEW GOAL
+            </button>
+          </div>
+          
+          <div class="goals-list" id="active-goals-list">
+            <!-- Dynamically populated goals -->
+          </div>
+        </section>
+      </main>
+
+      <!-- Right Sidebar: Interactive Learning Path / Node Details & Pomodoro -->
+      <aside class="sidebar-panel right-panel">
+        
+        <!-- Gravity Control Timer (Pomodoro) -->
+        <div class="hud-card timer-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-hourglass-half"></i> GRAVITY_CONTROL_TIMER</h3>
+          </div>
+          <div class="timer-display-container">
+            <svg class="progress-ring" width="120" height="120">
+              <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="transparent" r="50" cx="60" cy="60"/>
+              <circle id="timer-ring-fill" class="progress-ring__circle" stroke="var(--color-neon-cyan)" stroke-width="6" fill="transparent" r="50" cx="60" cy="60"/>
+            </svg>
+            <div class="timer-digits" id="timer-time">25:00</div>
+          </div>
+          <div class="timer-controls">
+            <button class="timer-btn" id="timer-toggle-btn" onclick="app.toggleTimer()">
+              <i class="fa-solid fa-play"></i> START
+            </button>
+            <button class="timer-btn" id="timer-reset-btn" onclick="app.resetTimer()">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- AI Path Nodes Tree View -->
+        <div class="hud-card path-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-diagram-project"></i> SYSTEM_GENERATED_PATH</h3>
+            <span class="path-goal-title" id="active-path-title">No path selected</span>
+          </div>
+          
+          <div class="path-scroll-area" id="learning-path-nodes">
+            <div class="empty-state">Select an active goal to display the learning path or trigger AI generation.</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- New Goal Modal -->
+  <div class="modal-backdrop" id="goal-modal">
+    <div class="hud-modal">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-circle-plus"></i> INTRODUCE_NEW_GOAL</h2>
+        <button class="close-btn" onclick="app.closeNewGoalModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <label for="goal-title-input">Goal Title / Skill Name</label>
+          <input type="text" id="goal-title-input" placeholder="e.g. Learn Rust, Gym 4x a week, Master Algebra...">
+        </div>
+        <div class="input-group">
+          <label for="goal-category-select">Goal Core Category</label>
+          <select id="goal-category-select">
+            <option value="academic">Academic / Coding (Increases Skill Power)</option>
+            <option value="gym">Gym / Health (Increases Max HP)</option>
+            <option value="skills">Creative / Practical Skills (Increases Power)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="goal-time-input">Daily Commitment Target (Minutes)</label>
+          <input type="number" id="goal-time-input" min="5" max="480" value="30">
+        </div>
+        <div class="input-group">
+          <label for="goal-preferences-input">User Preferences & Learning Style (AI Tuning)</label>
+          <textarea id="goal-preferences-input" placeholder="e.g., I prefer video tutorials over documentation. I have 2 hours a day. Focus on practical projects."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="app.closeNewGoalModal()">CANCEL</button>
+        <button class="btn-primary" onclick="app.submitNewGoal()">ACTIVATE GOAL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Up Screen Overlay (Solo Leveling System Window Style) -->
+  <div class="level-up-overlay" id="level-up-overlay">
+    <div class="level-up-card">
+      <div class="level-up-glitch">LEVEL UP</div>
+      <div class="level-up-subtitle">THE SYSTEM HAS NOTICED YOUR AWAKENING</div>
+      <div class="level-up-circle">
+        <span id="level-up-number">2</span>
+      </div>
+      
+      <div class="level-up-stats">
+        <div class="stat-boost-row">
+          <span>Skill Power</span>
+          <span class="boost-val" id="lvl-up-sp-boost">+3 SP</span>
+        </div>
+        <div class="stat-boost-row">
+          <span>Max HP</span>
+          <span class="boost-val" id="lvl-up-hp-boost">+10 HP</span>
+        </div>
+        <div class="stat-boost-row">
+          <span>Power</span>
+          <span class="boost-val" id="lvl-up-pwr-boost">+2 PWR</span>
+        </div>
+      </div>
+
+      <div class="unlocks-announcement" id="lvl-up-unlocks">
+        <!-- E.g. [ACTIVE SKILL UNLOCKED: Focus Bubble] -->
+      </div>
+      
+      <button class="dismiss-btn" onclick="app.dismissLevelUp()">CONFIRM AWAKENING</button>
+    </div>
+  </div>
+
+  <!-- Dynamic System Messages (Toast popup overlay) -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Bottom Mobile Tabs (Navigation bar visible only on mobile viewports) -->
+  <nav class="mobile-nav-bar">
+    <button class="mobile-nav-item active" onclick="app.switchMobileTab('dashboard')">
+      <i class="fa-solid fa-chart-line"></i>
+      <span>HUD</span>
+    </button>
+    <button class="mobile-nav-item" onclick="app.switchMobileTab('status')">
+      <i class="fa-solid fa-user-astronaut"></i>
+      <span>Status</span>
+    </button>
+    <button class="mobile-nav-item" onclick="app.switchMobileTab('path')">
+      <i class="fa-solid fa-diagram-project"></i>
+      <span>Path</span>
+    </button>
+    <button class="mobile-nav-item" onclick="app.switchMobileTab('timer')">
+      <i class="fa-solid fa-clock"></i>
+      <span>Timer</span>
+    </button>
+  </nav>
+
+  <!-- App Script -->
+  <script src="./app.js"></script>
+</body>
+</html>

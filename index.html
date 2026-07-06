@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GBA Station — Play Game Boy Advance games in your browser with save states, cheat codes, and a premium gaming experience.">
+    <title>GBA Station — Browser GBA Emulator</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- LIBRARY VIEW                                    -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <div id="library-view">
+
+            <!-- Hero Section -->
+            <section class="hero">
+                <div class="hero-bg"></div>
+                <div class="hero-content">
+                    <div class="hero-badge">⚡ Browser-Powered Emulation</div>
+                    <h1>GBA <span class="accent">Station</span></h1>
+                    <p>Relive the golden era of handheld gaming. Save states, cheat codes, and pixel-perfect emulation — all in your browser.</p>
+                </div>
+
+                <!-- Floating GBA decorative elements -->
+                <div class="hero-orb hero-orb-1"></div>
+                <div class="hero-orb hero-orb-2"></div>
+                <div class="hero-orb hero-orb-3"></div>
+            </section>
+
+            <!-- Search & Filter Bar -->
+            <div class="search-bar">
+                <div class="search-input-wrapper">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="search-input" placeholder="Search games..." autocomplete="off">
+                </div>
+                <select id="genre-filter">
+                    <option value="">All Genres</option>
+                </select>
+                <button id="controls-btn" class="controls-btn" title="Control Settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="controls-btn-icon"><rect x="2" y="6" width="20" height="12" rx="3" ry="3"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/></svg>
+                    <span>Controls</span>
+                </button>
+            </div>
+
+            <!-- Game Cards Grid -->
+            <div id="games-grid" class="games-grid"></div>
+
+            <!-- Empty State -->
+            <div id="empty-library" class="empty-library" style="display:none;">
+                <div class="empty-icon">🎮</div>
+                <h3>No Games Found</h3>
+                <p>Add games to your library by placing <code>.gba</code> ROM files in the <code>games/</code> folder and registering them in <code>games.json</code>.</p>
+            </div>
+
+        </div>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- EMULATOR VIEW                                   -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <div id="emulator-view">
+
+            <!-- Top Bar -->
+            <div class="emulator-header">
+                <button id="back-btn" class="back-btn" title="Back to Library">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    <span>Library</span>
+                </button>
+                <h2 id="current-game-title">Game Title</h2>
+                <div class="header-spacer"></div>
+            </div>
+
+            <!-- EmulatorJS Container -->
+            <div id="emulator-wrapper">
+                <div id="emulator-container">
+                    <div id="game"></div>
+                </div>
+            </div>
+
+            <!-- Toolbar -->
+            <div class="emulator-toolbar">
+                <button id="save-btn" class="toolbar-btn" title="Save State">
+                    <span class="btn-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    </span>
+                    <span class="btn-label">Save State</span>
+                </button>
+                <button id="load-btn" class="toolbar-btn" title="Load State">
+                    <span class="btn-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </span>
+                    <span class="btn-label">Load State</span>
+                </button>
+                <button id="cheat-btn" class="toolbar-btn" title="Cheat Codes">
+                    <span class="btn-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+                    </span>
+                    <span class="btn-label">Cheats</span>
+                </button>
+                <button id="emulator-controls-btn" class="toolbar-btn" title="Control Settings">
+                    <span class="btn-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3" ry="3"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/></svg>
+                    </span>
+                    <span class="btn-label">Controls</span>
+                </button>
+                <button id="fullscreen-btn" class="toolbar-btn" title="Fullscreen">
+                    <span class="btn-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                    </span>
+                    <span class="btn-label">Fullscreen</span>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- CHEAT CODE MODAL                                -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <div id="cheat-modal" class="modal-overlay">
+            <div class="modal">
+
+                <!-- Modal Header -->
+                <div class="modal-header">
+                    <h3>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+                        Cheat Codes
+                    </h3>
+                    <button id="cheat-close-btn" class="close-btn" title="Close">&times;</button>
+                </div>
+
+                <!-- Add Cheat Form -->
+                <div class="cheat-form">
+                    <select id="cheat-type">
+                        <option value="GameShark">GameShark</option>
+                        <option value="Action Replay">Action Replay</option>
+                        <option value="CodeBreaker">CodeBreaker</option>
+                    </select>
+                    <input type="text" id="cheat-name" placeholder="Cheat name (e.g. Infinite Health)">
+                    <input type="text" id="cheat-code" placeholder="Cheat code (e.g. 01FF16D0)">
+                    <button id="add-cheat-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Add Cheat
+                    </button>
+                </div>
+
+                <!-- Cheat List -->
+                <div id="cheat-list" class="cheat-list"></div>
+
+                <!-- Empty State -->
+                <div id="no-cheats" class="no-cheats">
+                    <p>No cheats added yet. Add your first cheat above!</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- CONTROLS MAPPING MODAL                           -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <div id="controls-modal" class="modal-overlay">
+            <div class="modal">
+
+                <!-- Modal Header -->
+                <div class="modal-header">
+                    <h3>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;"><rect x="2" y="6" width="20" height="12" rx="3" ry="3"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/></svg>
+                        Controls
+                    </h3>
+                    <button id="controls-close-btn" class="close-btn" title="Close">&times;</button>
+                </div>
+
+                <!-- Modal Tabs -->
+                <div class="modal-tabs">
+                    <button id="tab-keyboard-btn" class="tab-btn active">Keyboard</button>
+                    <button id="tab-gamepad-btn" class="tab-btn">Gamepad</button>
+                </div>
+
+                <!-- Keyboard Controls Panel -->
+                <div id="panel-keyboard" class="control-panel active">
+                    <div class="controls-list-header">
+                        <span>Action</span>
+                        <span>Key</span>
+                        <span>Mapping</span>
+                    </div>
+                    <div id="keyboard-mapping-list" class="controls-mapping-list">
+                        <!-- Dynamic items will be added here -->
+                    </div>
+                    <div class="panel-actions">
+                        <button id="reset-keyboard-btn" class="secondary-btn">Reset Defaults</button>
+                    </div>
+                </div>
+
+                <!-- Gamepad Controls Panel -->
+                <div id="panel-gamepad" class="control-panel">
+                    <div class="gamepad-info-box">
+                        <p>🎮 Plug in your controller. Analog joystick controls DPAD directions by default.</p>
+                    </div>
+                    <div class="controls-list-header">
+                        <span>Action</span>
+                        <span>Button</span>
+                        <span>Mapping</span>
+                    </div>
+                    <div id="gamepad-mapping-list" class="controls-mapping-list">
+                        <!-- Dynamic items will be added here -->
+                    </div>
+                    <div class="panel-actions">
+                        <button id="reset-gamepad-btn" class="secondary-btn">Reset Defaults</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- TOAST NOTIFICATIONS                             -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <div id="toast-container" class="toast-container"></div>
+
+    </div>
+
+    <!-- Application Logic -->
+    <script src="app.js"></script>
+</body>
+</html>

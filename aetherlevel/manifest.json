@@ -1,0 +1,10 @@
+{
+  "short_name": "AetherLevel",
+  "name": "AetherLevel: Antigravity Progress Tracker",
+  "start_url": "./index.html",
+  "background_color": "#090a15",
+  "theme_color": "#8b5cf6",
+  "display": "standalone",
+  "orientation": "any",
+  "description": "An AI-powered gamified progress tracker set in an antigravity outer-space theme with Solo Leveling progression mechanics."
+}
